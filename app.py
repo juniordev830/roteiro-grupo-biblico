@@ -69,6 +69,18 @@ def run(data):
     return resultado
 
 
+def resumir(roteiro):
+    minutos = dict.fromkeys(ETAPAS, 0)
+    for etapa in roteiro["agenda"]:
+        minutos[etapa["fase"]] += etapa["fim"] - etapa["inicio"]
+    return {
+        "referencia": roteiro["referencia"],
+        "minutos_por_fase": minutos,
+        "minutos_planejados": sum(minutos.values()),
+        "minutos_livres": roteiro["minutos_livres"],
+    }
+
+
 import argparse
 from contextlib import nullcontext
 import sys
@@ -96,7 +108,9 @@ MAX_JSON_BYTES = 1_000_000
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar as etapas e os minutos da reunião em CSV")
+    formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--resumo", action="store_true", help="Somar minutos por fase do roteiro")
+    formatos.add_argument("--csv", action="store_true", help="Exportar as etapas e os minutos da reunião em CSV")
     args = parser.parse_args()
 
     try:
@@ -113,6 +127,8 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data)
+        if args.resumo:
+            result = resumir(result)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
