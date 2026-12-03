@@ -31,6 +31,13 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 cat exemplo.json | python app.py -
 ```
 
+## Conferir o tempo por fase
+
+Use `python app.py exemplo.json --resumo` para ver quantos minutos foram
+planejados para cada fase e quanto tempo ainda está livre. Atividades da
+mesma fase são somadas, e fases sem atividades aparecem com zero minutos.
+O cronograma completo continua sendo a saída padrão.
+
 ## Código e roteiro de estudo
 
 Como manter a soma dos minutos correta quando a divisão não é exata? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
