@@ -1,6 +1,7 @@
 'Distribua o tempo da reunião entre leitura, observação, interpretação e aplicação.'
 
 
+import re
 from unicodedata import combining, normalize
 
 
@@ -23,12 +24,27 @@ def chave(value):
 ETAPAS = ("leitura", "observação", "interpretação", "aplicação")
 
 
+def minutos_do_horario(value):
+    horario = texto(value)
+    if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", horario):
+        raise ValueError("Informe hora_inicio no formato HH:MM (00:00 a 23:59).")
+    hora, minuto = map(int, horario.split(":"))
+    return hora * 60 + minuto
+
+
+def horario_com_deslocamento(inicio, deslocamento):
+    dias, minuto_do_dia = divmod(inicio + deslocamento, 24 * 60)
+    hora, minuto = divmod(minuto_do_dia, 60)
+    return {"hora": f"{hora:02d}:{minuto:02d}", "dias_depois": dias}
+
+
 def run(data):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["atividades"], list) or any(not isinstance(item, dict) for item in data["atividades"]):
         raise ValueError("O campo atividades deve ser uma lista de objetos.")
     limite = inteiro(data["minutos"], 1)
+    inicio_real = minutos_do_horario(data["hora_inicio"]) if "hora_inicio" in data else None
     atual, agenda = 0, []
     fases = {chave(fase): fase for fase in ETAPAS}
     for item in data["atividades"]:
@@ -40,11 +56,17 @@ def run(data):
             raise ValueError("O roteiro excede o tempo disponível.")
         agenda.append({"fase": fases[fase], "descricao": texto(item["descricao"]),
                        "inicio": atual, "fim": fim})
+        if inicio_real is not None:
+            agenda[-1]["hora_inicio"] = horario_com_deslocamento(inicio_real, atual)
+            agenda[-1]["hora_fim"] = horario_com_deslocamento(inicio_real, fim)
         atual = fim
     realizadas = {item["fase"] for item in agenda}
-    return {"referencia": texto(data["referencia"]), "agenda": agenda,
-            "fases_pendentes": [fase for fase in ETAPAS if fase not in realizadas],
-            "minutos_livres": limite - atual}
+    resultado = {"referencia": texto(data["referencia"]), "agenda": agenda,
+                 "fases_pendentes": [fase for fase in ETAPAS if fase not in realizadas],
+                 "minutos_livres": limite - atual}
+    if inicio_real is not None:
+        resultado["hora_limite"] = horario_com_deslocamento(inicio_real, limite)
+    return resultado
 
 
 import argparse
