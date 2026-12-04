@@ -1,5 +1,6 @@
 import csv
 import io
+import json
 import subprocess
 import sys
 import unittest
@@ -33,3 +34,45 @@ class ExportacaoCliTest(unittest.TestCase):
         self.assertEqual(celula(" =A1"), "' =A1")
         self.assertEqual(celula(-2), -2)
         self.assertEqual(celula("João"), "João")
+
+    def executar_csv_horarios(self, dados, *args):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--csv-horarios", *args],
+            input=json.dumps(dados), encoding="utf-8", capture_output=True,
+        )
+
+    def test_exporta_horarios_sem_perder_a_virada_de_dia(self):
+        dados = {"referencia": "João 3", "minutos": 30, "hora_inicio": "23:55",
+                 "atividades": [{"fase": "leitura", "descricao": "Leitura", "minutos": 10}]}
+        resultado = self.executar_csv_horarios(dados)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        linhas = list(csv.reader(io.StringIO(resultado.stdout), delimiter=";"))
+        self.assertEqual(linhas, [
+            ["fase", "descricao", "inicio", "fim", "hora_inicio", "dia_inicio",
+             "hora_fim", "dia_fim"],
+            ["leitura", "Leitura", "0", "10", "23:55", "0", "00:05", "1"],
+        ])
+        relativo = subprocess.check_output(
+            [sys.executable, str(ROOT / "app.py"), "-", "--csv"],
+            input=json.dumps(dados), encoding="utf-8",
+        )
+        self.assertEqual(list(csv.reader(io.StringIO(relativo), delimiter=";")),
+                         [linha[:4] for linha in linhas])
+
+    def test_csv_horarios_vazio_retem_cabecalho_e_exige_hora_de_inicio(self):
+        dados = {"referencia": "João 3", "minutos": 30, "atividades": []}
+        faltante = self.executar_csv_horarios(dados)
+        self.assertEqual(faltante.returncode, 2)
+        self.assertIn("informe hora_inicio", faltante.stderr)
+        self.assertEqual(faltante.stdout, "")
+        vazio = self.executar_csv_horarios(dict(dados, hora_inicio="09:00"))
+        self.assertEqual(vazio.returncode, 0, vazio.stderr)
+        self.assertEqual(len(vazio.stdout.splitlines()), 1)
+        self.assertIn('"hora_fim"', vazio.stdout)
+
+    def test_csv_horarios_nao_se_combina_com_outro_formato(self):
+        for formato in ("--csv", "--resumo"):
+            with self.subTest(formato=formato):
+                resultado = self.executar_csv_horarios({}, formato)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, "")
