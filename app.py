@@ -111,6 +111,10 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--resumo", action="store_true", help="Somar minutos por fase do roteiro")
     formatos.add_argument("--csv", action="store_true", help="Exportar as etapas e os minutos da reunião em CSV")
+    formatos.add_argument(
+        "--csv-horarios", action="store_true",
+        help="Exportar em CSV com os horários de relógio e os dias decorridos",
+    )
     args = parser.parse_args()
 
     try:
@@ -127,6 +131,8 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data)
+        if args.csv_horarios and "hora_limite" not in result:
+            raise ValueError("Para usar --csv-horarios, informe hora_inicio no JSON.")
         if args.resumo:
             result = resumir(result)
     except RecursionError:
@@ -135,8 +141,8 @@ def main():
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-    if args.csv:
-        escrever_csv(result, sys.stdout)
+    if args.csv or args.csv_horarios:
+        escrever_csv(result, sys.stdout, com_horarios=args.csv_horarios)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 

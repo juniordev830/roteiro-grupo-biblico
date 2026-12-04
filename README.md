@@ -17,7 +17,7 @@ python -m unittest -v
 
 Informe o tempo total e as atividades com minutos inteiros. O resultado traz horários relativos, espaço livre e as etapas que ainda precisam ser contempladas.
 
-Informe opcionalmente `hora_inicio` (HH:MM; ex.: `23:55`) para mostrar horários de relógio por atividade, sem perder os minutos relativos. O campo `hora_limite` corresponde ao horário final reservado, não ao fim da última atividade. Cada horário tem a forma `{"hora": "00:05", "dias_depois": 1}`; `dias_depois` começa em zero e aumenta a cada virada. O formato CSV permanece relativo. Sem o campo, o JSON mantém a estrutura original.
+Informe opcionalmente `hora_inicio` (HH:MM; ex.: `23:55`) para mostrar horários de relógio por atividade, sem perder os minutos relativos. O campo `hora_limite` corresponde ao horário final reservado, não ao fim da última atividade. Cada horário tem a forma `{"hora": "00:05", "dias_depois": 1}`; `dias_depois` começa em zero e aumenta a cada virada. O formato `--csv` permanece relativo. Sem o campo, o JSON mantém a estrutura original.
 
 ## Fontes e exemplos
 
@@ -26,6 +26,12 @@ Os exemplos incluem referências bíblicas, perguntas e anotações de demonstra
 ## Exportação para planilha
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as etapas e os minutos da reunião. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
+
+Para levar também os horários de relógio à planilha, informe `hora_inicio`
+no JSON e use `python app.py entrada.json --csv-horarios > cronograma.csv`.
+Esse modo acrescenta quatro colunas: `hora_inicio`, `dia_inicio`, `hora_fim`
+e `dia_fim`. O primeiro dia é 0; depois da meia-noite, o número muda para 1.
+Sem `hora_inicio` a opção retorna um erro e não gera um CSV parcial.
 
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 

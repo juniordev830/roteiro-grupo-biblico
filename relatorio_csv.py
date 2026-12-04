@@ -11,13 +11,21 @@ def celula(valor):
     return valor
 
 
-def linhas(relatorio):
-    for item in relatorio['agenda']:
-        yield (item['fase'], item['descricao'], item['inicio'], item['fim'],)
+def linhas(relatorio, *, com_horarios=False):
+    for item in relatorio["agenda"]:
+        linha = (item["fase"], item["descricao"], item["inicio"], item["fim"])
+        if com_horarios:
+            inicio, fim = item["hora_inicio"], item["hora_fim"]
+            linha += (inicio["hora"], inicio["dias_depois"],
+                      fim["hora"], fim["dias_depois"])
+        yield linha
 
 
-def escrever_csv(relatorio, destino):
+def escrever_csv(relatorio, destino, *, com_horarios=False):
     escritor = csv.writer(destino, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n")
-    escritor.writerow(('fase', 'descricao', 'inicio', 'fim'))
-    for linha in linhas(relatorio):
+    cabecalho = ("fase", "descricao", "inicio", "fim")
+    if com_horarios:
+        cabecalho += ("hora_inicio", "dia_inicio", "hora_fim", "dia_fim")
+    escritor.writerow(cabecalho)
+    for linha in linhas(relatorio, com_horarios=com_horarios):
         escritor.writerow([celula(valor) for valor in linha])
