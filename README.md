@@ -15,7 +15,7 @@ python -m unittest -v
 
 ## Uso
 
-Informe o tempo total e as atividades com minutos inteiros. O resultado traz horários relativos, espaço livre e as etapas que ainda precisam ser contempladas.
+Informe o tempo total e as atividades com minutos inteiros. O resultado traz horários relativos, espaço livre e as etapas que ainda precisam ser contempladas. Os textos devem poder ser representados em UTF-8. Caracteres incompletos em um JSON importado são rejeitados antes de gravar a saída.
 
 Informe opcionalmente `hora_inicio` (HH:MM; ex.: `23:55`) para mostrar horários de relógio por atividade, sem perder os minutos relativos. O campo `hora_limite` corresponde ao horário final reservado, não ao fim da última atividade. Cada horário tem a forma `{"hora": "00:05", "dias_depois": 1}`; `dias_depois` começa em zero e aumenta a cada virada. O formato `--csv` permanece relativo. Sem o campo, o JSON mantém a estrutura original.
 
