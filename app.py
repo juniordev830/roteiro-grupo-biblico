@@ -85,6 +85,35 @@ def resumir(roteiro):
     }
 
 
+def texto_de_uma_linha(valor):
+    linha = " ".join(valor.split())
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in linha)
+
+
+def formatar_horario(horario):
+    dias = horario["dias_depois"]
+    return horario["hora"] + (f" [dia +{dias}]" if dias else "")
+
+
+def escrever_texto(roteiro, destino):
+    print(f"Roteiro: {texto_de_uma_linha(roteiro['referencia'])}", file=destino)
+    if not roteiro["agenda"]:
+        print("Nenhuma atividade planejada.", file=destino)
+    for item in roteiro["agenda"]:
+        faixa = f"{item['inicio']}–{item['fim']} min"
+        if "hora_inicio" in item:
+            inicio = formatar_horario(item["hora_inicio"])
+            fim = formatar_horario(item["hora_fim"])
+            faixa += f" ({inicio}–{fim})"
+        descricao = texto_de_uma_linha(item["descricao"])
+        print(f"{faixa} | {item['fase']}: {descricao}", file=destino)
+    if "hora_limite" in roteiro:
+        print(f"Horário limite: {formatar_horario(roteiro['hora_limite'])}", file=destino)
+    pendentes = ", ".join(roteiro["fases_pendentes"]) or "nenhuma"
+    print(f"Fases pendentes: {pendentes}", file=destino)
+    print(f"Minutos livres: {roteiro['minutos_livres']}", file=destino)
+
+
 import argparse
 from contextlib import nullcontext
 import sys
@@ -115,6 +144,7 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--resumo", action="store_true", help="Somar minutos por fase do roteiro")
     formatos.add_argument("--csv", action="store_true", help="Exportar as etapas e os minutos da reunião em CSV")
+    formatos.add_argument("--texto", action="store_true", help="Imprimir um roteiro legível para copiar")
     formatos.add_argument(
         "--csv-horarios", action="store_true",
         help="Exportar em CSV com os horários de relógio e os dias decorridos",
@@ -147,6 +177,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv or args.csv_horarios:
         escrever_csv(result, sys.stdout, com_horarios=args.csv_horarios)
+    elif args.texto:
+        escrever_texto(result, sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
