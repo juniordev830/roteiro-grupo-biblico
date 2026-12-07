@@ -57,3 +57,36 @@ class InputValidationTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
         self.assertNotIn("Traceback", result.stderr)
+
+
+    def test_cli_recusa_texto_incompleto_antes_de_exportar(self):
+        self.data["hora_inicio"] = "19:00"
+        self.data["atividades"][0]["descricao"] = "Leitura \ud83d"
+        for args in ((), ("--csv",), ("--csv-horarios",)):
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "app.py"), "-", *args],
+                    input=json.dumps(self.data),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("Unicode incompleto", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_preserva_unicode_completo_no_json_e_no_csv(self):
+        descricao = "Leitura 📖 em português"
+        self.data["atividades"][0]["descricao"] = descricao
+        for args in ((), ("--csv",)):
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "app.py"), "-", *args],
+                    input=json.dumps(self.data),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(descricao, result.stdout)
