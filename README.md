@@ -39,6 +39,13 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 cat exemplo.json | python app.py -
 ```
 
+## Copiar ou imprimir o roteiro
+
+Use `python app.py exemplo.json --texto` para obter um roteiro em texto,
+com o intervalo de cada atividade, as fases ainda pendentes e o tempo livre.
+Se o JSON incluir `hora_inicio`, a saída também mostra as horas de relógio, o
+horário limite da reunião e o dia quando o roteiro atravessar a meia-noite.
+
 ## Conferir o tempo por fase
 
 Use `python app.py exemplo.json --resumo` para ver quantos minutos foram
