@@ -33,6 +33,12 @@ Esse modo acrescenta quatro colunas: `hora_inicio`, `dia_inicio`, `hora_fim`
 e `dia_fim`. O primeiro dia é 0; depois da meia-noite, o número muda para 1.
 Sem `hora_inicio` a opção retorna um erro e não gera um CSV parcial.
 
+Para compartilhar apenas uma fase, use, por exemplo,
+`python app.py exemplo.json --csv --fase aplicacao`. O filtro funciona
+também com `--csv-horarios`, aceita maiúsculas e acentos e conserva os
+horários do roteiro inteiro. Sem atividades nessa fase, o CSV contém só
+o cabeçalho. O roteiro completo é validado antes de gerar a saída.
+
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
 ```bash
