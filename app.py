@@ -100,10 +100,13 @@ def formatar_horario(horario):
     return horario["hora"] + (f" [dia +{dias}]" if dias else "")
 
 
-def escrever_texto(roteiro, destino):
+def escrever_texto(roteiro, destino, *, fase=None):
     print(f"Roteiro: {texto_de_uma_linha(roteiro['referencia'])}", file=destino)
+    if fase is not None:
+        print(f"Fase selecionada: {fase}", file=destino)
     if not roteiro["agenda"]:
-        print("Nenhuma atividade planejada.", file=destino)
+        mensagem = "Nenhuma atividade planejada." if fase is None else "Nenhuma atividade planejada nesta fase."
+        print(mensagem, file=destino)
     for item in roteiro["agenda"]:
         faixa = f"{item['inicio']}–{item['fim']} min"
         if "hora_inicio" in item:
@@ -112,6 +115,8 @@ def escrever_texto(roteiro, destino):
             faixa += f" ({inicio}–{fim})"
         descricao = texto_de_uma_linha(item["descricao"])
         print(f"{faixa} | {item['fase']}: {descricao}", file=destino)
+    if fase is not None:
+        return
     if "hora_limite" in roteiro:
         print(f"Horário limite: {formatar_horario(roteiro['hora_limite'])}", file=destino)
     pendentes = ", ".join(roteiro["fases_pendentes"]) or "nenhuma"
@@ -154,10 +159,10 @@ def main():
         "--csv-horarios", action="store_true",
         help="Exportar em CSV com os horários de relógio e os dias decorridos",
     )
-    parser.add_argument("--fase", metavar="ETAPA", help="Exportar somente uma fase no CSV")
+    parser.add_argument("--fase", metavar="ETAPA", help="Mostrar somente uma fase em texto ou CSV")
     args = parser.parse_args()
-    if args.fase is not None and not (args.csv or args.csv_horarios):
-        parser.error("--fase exige --csv ou --csv-horarios.")
+    if args.fase is not None and not (args.texto or args.csv or args.csv_horarios):
+        parser.error("--fase exige --texto, --csv ou --csv-horarios.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -175,8 +180,8 @@ def main():
         result = run(data)
         if args.csv_horarios and "hora_limite" not in result:
             raise ValueError("Para usar --csv-horarios, informe hora_inicio no JSON.")
-        if args.fase is not None:
-            fase = validar_fase(args.fase)
+        fase = validar_fase(args.fase) if args.fase is not None else None
+        if fase is not None:
             result["agenda"] = [item for item in result["agenda"] if item["fase"] == fase]
         if args.resumo:
             result = resumir(result)
@@ -189,7 +194,7 @@ def main():
     if args.csv or args.csv_horarios:
         escrever_csv(result, sys.stdout, com_horarios=args.csv_horarios)
     elif args.texto:
-        escrever_texto(result, sys.stdout)
+        escrever_texto(result, sys.stdout, fase=fase)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 

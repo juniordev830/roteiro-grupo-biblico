@@ -58,6 +58,36 @@ class SaidaTextoTest(unittest.TestCase):
         self.assertIn("Nenhuma atividade planejada.", resultado.stdout)
         self.assertIn("Minutos livres: 20", resultado.stdout)
 
+    def test_filtra_uma_fase_sem_recalcular_horarios_nem_mostrar_outras_atividades(self):
+        resultado = self.executar(dict(BASE, hora_inicio="23:55"), "--fase", " APLICACAO ")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(resultado.stdout.splitlines(), [
+            "Roteiro: João 15",
+            "Fase selecionada: aplicação",
+            "10–15 min (00:05 [dia +1]–00:10 [dia +1]) | aplicação: Conversar",
+        ])
+
+    def test_fase_sem_atividade_tem_mensagem_especifica(self):
+        resultado = self.executar(BASE, "--fase", "interpretação")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(resultado.stdout.splitlines(), [
+            "Roteiro: João 15",
+            "Fase selecionada: interpretação",
+            "Nenhuma atividade planejada nesta fase.",
+        ])
+
+    def test_fase_texto_valida_roteiro_inteiro_antes_de_imprimir(self):
+        atividades = [dict(BASE["atividades"][0], minutos=0), BASE["atividades"][1]]
+        for dados, fase, erro in (
+            (dict(BASE, atividades=atividades), "aplicação", "inteiro"),
+            (BASE, "outra", "Escolha"),
+        ):
+            with self.subTest(fase=fase):
+                resultado = self.executar(dados, "--fase", fase)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, "")
+                self.assertIn(erro, resultado.stderr)
+
     def test_invalido_ou_formato_concorrente_nao_gera_saida(self):
         for dados, formatos, erro in (
             (dict(BASE, minutos=1), (), "excede o tempo"),

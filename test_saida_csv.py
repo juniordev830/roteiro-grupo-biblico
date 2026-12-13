@@ -93,7 +93,7 @@ class ExportacaoCliTest(unittest.TestCase):
         self.assertEqual(rejeitado.returncode, 2)
         self.assertEqual(rejeitado.stdout, "")
 
-    def test_filtro_relativo_valida_atividades_ocultas_e_exige_csv(self):
+    def test_filtro_relativo_valida_atividades_ocultas_e_exige_formato_compativel(self):
         dados = {"referencia": "João 3", "minutos": 20, "atividades": [
             {"fase": "leitura", "descricao": "Leitura", "minutos": 10},
             {"fase": "aplicação", "descricao": "Aplicar", "minutos": 5},
@@ -106,7 +106,11 @@ class ExportacaoCliTest(unittest.TestCase):
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
         linhas = list(csv.reader(io.StringIO(resultado.stdout), delimiter=";"))
         self.assertEqual(linhas[1:], [["aplicação", "Aplicar", "10", "15"]])
-        self.assertEqual(executar("--texto").returncode, 2)
+        for formatos in ((), ("--resumo",)):
+            with self.subTest(formatos=formatos):
+                rejeitado = executar(*formatos)
+                self.assertEqual(rejeitado.returncode, 2)
+                self.assertEqual(rejeitado.stdout, "")
         dados["atividades"][0]["minutos"] = 0
         invalido = executar("--csv")
         self.assertEqual(invalido.returncode, 2)
