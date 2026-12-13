@@ -52,6 +52,12 @@ com o intervalo de cada atividade, as fases ainda pendentes e o tempo livre.
 Se o JSON incluir `hora_inicio`, a saída também mostra as horas de relógio, o
 horário limite da reunião e o dia quando o roteiro atravessar a meia-noite.
 
+Para compartilhar só as atividades de uma fase, use
+`python app.py exemplo.json --texto --fase aplicacao`. O trecho identifica a
+fase e mantém os horários definidos no roteiro completo, sem incluir as outras
+atividades, as fases pendentes, o horário limite ou os minutos livres. Se a
+fase não tiver atividades, a saída informa isso.
+
 ## Conferir o tempo por fase
 
 Use `python app.py exemplo.json --resumo` para ver quantos minutos foram
