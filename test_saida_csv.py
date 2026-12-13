@@ -76,3 +76,39 @@ class ExportacaoCliTest(unittest.TestCase):
                 resultado = self.executar_csv_horarios({}, formato)
                 self.assertEqual(resultado.returncode, 2)
                 self.assertEqual(resultado.stdout, "")
+
+    def test_filtra_fase_normalizada_sem_recalcular_horarios(self):
+        dados = {"referencia": "João 3", "minutos": 30, "hora_inicio": "23:55",
+                 "atividades": [{"fase": "leitura", "descricao": "Leitura", "minutos": 10},
+                                {"fase": "observação", "descricao": "Pergunta", "minutos": 5}]}
+        resultado = self.executar_csv_horarios(dados, "--fase", " OBSERVACAO ")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        linhas = list(csv.reader(io.StringIO(resultado.stdout), delimiter=";"))
+        self.assertEqual(linhas[1:], [["observação", "Pergunta", "10", "15",
+                                       "00:05", "1", "00:10", "1"]])
+        vazio = self.executar_csv_horarios(dados, "--fase", "aplicação")
+        self.assertEqual(vazio.returncode, 0, vazio.stderr)
+        self.assertEqual(vazio.stdout.splitlines(), resultado.stdout.splitlines()[:1])
+        rejeitado = self.executar_csv_horarios(dados, "--fase", "outra")
+        self.assertEqual(rejeitado.returncode, 2)
+        self.assertEqual(rejeitado.stdout, "")
+
+    def test_filtro_relativo_valida_atividades_ocultas_e_exige_csv(self):
+        dados = {"referencia": "João 3", "minutos": 20, "atividades": [
+            {"fase": "leitura", "descricao": "Leitura", "minutos": 10},
+            {"fase": "aplicação", "descricao": "Aplicar", "minutos": 5},
+        ]}
+        comando = [sys.executable, str(ROOT / "app.py"), "-", "--fase", "APLICAÇÃO"]
+        def executar(*args):
+            return subprocess.run([*comando, *args], input=json.dumps(dados),
+                                  encoding="utf-8", capture_output=True)
+        resultado = executar("--csv")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        linhas = list(csv.reader(io.StringIO(resultado.stdout), delimiter=";"))
+        self.assertEqual(linhas[1:], [["aplicação", "Aplicar", "10", "15"]])
+        self.assertEqual(executar("--texto").returncode, 2)
+        dados["atividades"][0]["minutos"] = 0
+        invalido = executar("--csv")
+        self.assertEqual(invalido.returncode, 2)
+        self.assertEqual(invalido.stdout, "")
+        self.assertIn("inteiro", invalido.stderr)

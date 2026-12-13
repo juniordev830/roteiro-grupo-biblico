@@ -26,6 +26,14 @@ def chave(value):
 
 
 ETAPAS = ("leitura", "observação", "interpretação", "aplicação")
+FASES = {chave(fase): fase for fase in ETAPAS}
+
+
+def validar_fase(value):
+    fase = FASES.get(chave(value))
+    if fase is None:
+        raise ValueError("Escolha leitura, observação, interpretação ou aplicação.")
+    return fase
 
 
 def minutos_do_horario(value):
@@ -50,15 +58,12 @@ def run(data):
     limite = inteiro(data["minutos"], 1)
     inicio_real = minutos_do_horario(data["hora_inicio"]) if "hora_inicio" in data else None
     atual, agenda = 0, []
-    fases = {chave(fase): fase for fase in ETAPAS}
     for item in data["atividades"]:
-        fase = chave(item["fase"])
-        if fase not in fases:
-            raise ValueError("Escolha leitura, observação, interpretação ou aplicação.")
+        fase = validar_fase(item["fase"])
         fim = atual + inteiro(item["minutos"], 1)
         if fim > limite:
             raise ValueError("O roteiro excede o tempo disponível.")
-        agenda.append({"fase": fases[fase], "descricao": texto(item["descricao"]),
+        agenda.append({"fase": fase, "descricao": texto(item["descricao"]),
                        "inicio": atual, "fim": fim})
         if inicio_real is not None:
             agenda[-1]["hora_inicio"] = horario_com_deslocamento(inicio_real, atual)
@@ -149,7 +154,10 @@ def main():
         "--csv-horarios", action="store_true",
         help="Exportar em CSV com os horários de relógio e os dias decorridos",
     )
+    parser.add_argument("--fase", metavar="ETAPA", help="Exportar somente uma fase no CSV")
     args = parser.parse_args()
+    if args.fase is not None and not (args.csv or args.csv_horarios):
+        parser.error("--fase exige --csv ou --csv-horarios.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -167,6 +175,9 @@ def main():
         result = run(data)
         if args.csv_horarios and "hora_limite" not in result:
             raise ValueError("Para usar --csv-horarios, informe hora_inicio no JSON.")
+        if args.fase is not None:
+            fase = validar_fase(args.fase)
+            result["agenda"] = [item for item in result["agenda"] if item["fase"] == fase]
         if args.resumo:
             result = resumir(result)
     except RecursionError:
