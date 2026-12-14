@@ -52,6 +52,10 @@ com o intervalo de cada atividade, as fases ainda pendentes e o tempo livre.
 Se o JSON incluir `hora_inicio`, a saída também mostra as horas de relógio, o
 horário limite da reunião e o dia quando o roteiro atravessar a meia-noite.
 
+Para compartilhar só a programação, use `--texto --sem-descricoes`.
+A saída mantém referência, fases e horários, mas omite as descrições
+das atividades. Pode ser combinada com `--fase` sem recalcular horários.
+
 Para compartilhar só as atividades de uma fase, use
 `python app.py exemplo.json --texto --fase aplicacao`. O trecho identifica a
 fase e mantém os horários definidos no roteiro completo, sem incluir as outras
