@@ -99,3 +99,20 @@ class SaidaTextoTest(unittest.TestCase):
                 self.assertEqual(resultado.stdout, "")
                 self.assertIn(erro, resultado.stderr)
                 self.assertNotIn("Traceback", resultado.stderr)
+
+    def test_texto_sem_descricoes_keeps_schedule_and_phase_filter(self):
+        result = self.executar(dict(BASE, hora_inicio="23:55"), "--fase", "aplicação",
+                               "--sem-descricoes")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "Roteiro: João 15", "Fase selecionada: aplicação",
+            "10–15 min (00:05 [dia +1]–00:10 [dia +1]) | aplicação",
+        ])
+        for flags in (("--csv", "--sem-descricoes"), ("--sem-descricoes",)):
+            invalid = subprocess.run(
+                [sys.executable, str(APP), "-", *flags], input=json.dumps(BASE),
+                text=True, capture_output=True, timeout=10,
+            )
+            self.assertEqual(invalid.returncode, 2)
+            self.assertEqual(invalid.stdout, "")
+            self.assertIn("--sem-descricoes exige --texto", invalid.stderr)
