@@ -6,12 +6,17 @@ Distribua o tempo da reunião entre leitura, observação, interpretação e apl
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Use Python 3.10 ou mais recente, sem dependências externas. Execute os
+comandos na raiz do clone. O primeiro monta o roteiro do exemplo; o segundo
+roda os testes.
 
 ```bash
 python app.py exemplo.json
 python -m unittest -v
 ```
+
+No exemplo, a reunião reserva 45 minutos, distribui 40 entre as atividades
+e deixa 5 minutos livres. O programa não grava nem modifica a entrada.
 
 ## Uso
 
@@ -32,11 +37,19 @@ Os exemplos incluem referências bíblicas, perguntas e anotações de demonstra
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as etapas e os minutos da reunião. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
 
-Para levar também os horários de relógio à planilha, informe `hora_inicio`
-no JSON e use `python app.py entrada.json --csv-horarios > cronograma.csv`.
+Para conferir os horários de relógio diretamente em um clone limpo, rode:
+
+```bash
+python app.py exemplo.json --inicio 23:55 --csv-horarios
+```
+
+A leitura começa às 23:55 no dia 0 e termina às 00:02 no dia 1.
 Esse modo acrescenta quatro colunas: `hora_inicio`, `dia_inicio`, `hora_fim`
-e `dia_fim`. O primeiro dia é 0; depois da meia-noite, o número muda para 1.
-Sem `hora_inicio` a opção retorna um erro e não gera um CSV parcial.
+e `dia_fim`. O CSV sai no terminal; acrescente `> cronograma.csv` se quiser
+salvar em um arquivo (a substituição de um arquivo existente é feita pelo
+terminal). Se preferir, informe `hora_inicio` no seu JSON em vez de
+`--inicio`. Sem uma hora de início fornecida por uma dessas duas formas,
+o comando retorna erro e não emite CSV parcial.
 
 Para compartilhar apenas uma fase, use, por exemplo,
 `python app.py exemplo.json --csv --fase aplicacao`. O filtro funciona
