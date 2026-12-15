@@ -53,3 +53,21 @@ class HorariosReaisTest(unittest.TestCase):
                 processo = self.executar(dict(BASE, hora_inicio=hora))
                 self.assertEqual(processo.returncode, 2, processo.stderr)
                 self.assertEqual(processo.stdout, "")
+
+    def test_inicio_na_cli_substitui_horario_e_mantem_duracoes(self):
+        processo = self.executar(dict(BASE, hora_inicio="14:00"), "--inicio", "23:55")
+        self.assertEqual(processo.returncode, 0, processo.stderr)
+        self.assertEqual(json.loads(processo.stdout),
+                         json.loads(self.executar(dict(BASE, hora_inicio="23:55")).stdout))
+        csv = self.executar(BASE, "--inicio", "23:55", "--csv-horarios")
+        self.assertEqual(csv.returncode, 0, csv.stderr)
+        self.assertEqual(csv.stdout,
+                         self.executar(dict(BASE, hora_inicio="23:55"), "--csv-horarios").stdout)
+
+    def test_inicio_invalido_ou_sem_horario_no_formato_falha_sem_saida(self):
+        for flags in (("--inicio", "24:00"), ("--inicio", "23:55", "--resumo"),
+                      ("--inicio", "23:55", "--csv")):
+            with self.subTest(flags=flags):
+                erro = self.executar(BASE, *flags)
+                self.assertEqual(erro.returncode, 2)
+                self.assertEqual(erro.stdout, "")
