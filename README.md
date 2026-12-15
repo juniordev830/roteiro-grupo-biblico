@@ -19,6 +19,11 @@ Informe o tempo total e as atividades com minutos inteiros. O resultado traz hor
 
 Informe opcionalmente `hora_inicio` (HH:MM; ex.: `23:55`) para mostrar horários de relógio por atividade, sem perder os minutos relativos. O campo `hora_limite` corresponde ao horário final reservado, não ao fim da última atividade. Cada horário tem a forma `{"hora": "00:05", "dias_depois": 1}`; `dias_depois` começa em zero e aumenta a cada virada. O formato `--csv` permanece relativo. Sem o campo, o JSON mantém a estrutura original.
 
+Para simular outro horário sem editar o JSON, acrescente `--inicio 23:55`
+ao comando. Ele substitui `hora_inicio` apenas nessa execução, mantendo a
+duração e a ordem das atividades. Use com JSON, `--texto` ou `--csv-horarios`.
+
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.

@@ -161,10 +161,14 @@ def main():
         "--csv-horarios", action="store_true",
         help="Exportar em CSV com os horários de relógio e os dias decorridos",
     )
+    parser.add_argument("--inicio", metavar="HH:MM",
+                        help="Simular outro horário inicial sem editar o cenário")
     parser.add_argument("--fase", metavar="ETAPA", help="Mostrar somente uma fase em texto ou CSV")
     parser.add_argument("--sem-descricoes", action="store_true",
                         help="Em texto, mostrar horários e fases sem as descrições das atividades")
     args = parser.parse_args()
+    if args.inicio is not None and (args.csv or args.resumo):
+        parser.error("--inicio exige um formato com horários de relógio: JSON, --texto ou --csv-horarios.")
     if args.sem_descricoes and not args.texto:
         parser.error("--sem-descricoes exige --texto.")
     if args.fase is not None and not (args.texto or args.csv or args.csv_horarios):
@@ -183,6 +187,8 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
+        if args.inicio is not None:
+            data = {**data, "hora_inicio": args.inicio}
         result = run(data)
         if args.csv_horarios and "hora_limite" not in result:
             raise ValueError("Para usar --csv-horarios, informe hora_inicio no JSON.")
