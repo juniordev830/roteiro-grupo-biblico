@@ -95,6 +95,13 @@ limite for 39 minutos, o comando retorna código 2 sem emitir relatório, em
 vez de encurtar automaticamente uma atividade. Em saídas com relógio, a
 simulação muda o horário limite, mas não os horários das atividades.
 
+
+Para garantir tempo livre para imprevistos, use
+`python app.py exemplo.json --resumo --reservar-minutos 5`. A reserva não
+acrescenta uma atividade nem muda a duração. Se não couber, a CLI sai com
+código 2 e não emite relatório. A checagem considera o roteiro inteiro,
+mesmo com `--fase`, e respeita a duração de `--simular-minutos` quando usada.
+
 ## Exigir as quatro fases antes de compartilhar
 
 `python app.py exemplo.json --exigir-fases-completas --resumo` gera o resumo

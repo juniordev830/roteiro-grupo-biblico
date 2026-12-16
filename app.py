@@ -165,6 +165,8 @@ def main():
                         help="Simular outro horário inicial sem editar o cenário")
     parser.add_argument("--simular-minutos", type=int, metavar="MINUTOS",
                         help="Simular outra duração total sem editar o cenário")
+    parser.add_argument("--reservar-minutos", type=int, metavar="MINUTOS",
+                        help="Exigir esta folga no roteiro completo, sem alterar a duração")
     parser.add_argument("--fase", metavar="ETAPA", help="Mostrar somente uma fase em texto ou CSV")
     parser.add_argument("--sem-descricoes", action="store_true",
                         help="Em texto, mostrar horários e fases sem as descrições das atividades")
@@ -197,6 +199,11 @@ def main():
             inteiro(data["minutos"], 1)
             data = {**data, "minutos": args.simular_minutos}
         result = run(data)
+        if args.reservar_minutos is not None:
+            reserva = inteiro(args.reservar_minutos)
+            livres = result["minutos_livres"]
+            if livres < reserva:
+                raise ValueError(f"O roteiro deixa {livres} min livres; a reserva exige {reserva} min.")
         if args.exigir_fases_completas and result["fases_pendentes"]:
             pendentes = ", ".join(result["fases_pendentes"])
             raise ValueError(f"Fases pendentes no roteiro: {pendentes}.")
