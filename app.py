@@ -163,6 +163,8 @@ def main():
     )
     parser.add_argument("--inicio", metavar="HH:MM",
                         help="Simular outro horário inicial sem editar o cenário")
+    parser.add_argument("--simular-minutos", type=int, metavar="MINUTOS",
+                        help="Simular outra duração total sem editar o cenário")
     parser.add_argument("--fase", metavar="ETAPA", help="Mostrar somente uma fase em texto ou CSV")
     parser.add_argument("--sem-descricoes", action="store_true",
                         help="Em texto, mostrar horários e fases sem as descrições das atividades")
@@ -191,6 +193,9 @@ def main():
             raise ValueError("A entrada deve ser um objeto JSON.")
         if args.inicio is not None:
             data = {**data, "hora_inicio": args.inicio}
+        if args.simular_minutos is not None:
+            inteiro(data["minutos"], 1)
+            data = {**data, "minutos": args.simular_minutos}
         result = run(data)
         if args.exigir_fases_completas and result["fases_pendentes"]:
             pendentes = ", ".join(result["fases_pendentes"])

@@ -87,6 +87,14 @@ planejados para cada fase e quanto tempo ainda está livre. Atividades da
 mesma fase são somadas, e fases sem atividades aparecem com zero minutos.
 O cronograma completo continua sendo a saída padrão.
 
+## Simular a duração da reunião
+
+`python app.py exemplo.json --simular-minutos 50 --resumo` mantém os
+40 minutos de atividades e mostra 10 livres, sem editar o arquivo. Se o novo
+limite for 39 minutos, o comando retorna código 2 sem emitir relatório, em
+vez de encurtar automaticamente uma atividade. Em saídas com relógio, a
+simulação muda o horário limite, mas não os horários das atividades.
+
 ## Exigir as quatro fases antes de compartilhar
 
 `python app.py exemplo.json --exigir-fases-completas --resumo` gera o resumo
