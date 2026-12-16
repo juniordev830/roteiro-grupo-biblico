@@ -108,7 +108,7 @@ class SaidaTextoTest(unittest.TestCase):
             "Roteiro: João 15", "Fase selecionada: aplicação",
             "10–15 min (00:05 [dia +1]–00:10 [dia +1]) | aplicação",
         ])
-        for flags in (("--csv", "--sem-descricoes"), ("--sem-descricoes",)):
+        for flags in (("--resumo", "--sem-descricoes"), ("--sem-descricoes",)):
             invalid = subprocess.run(
                 [sys.executable, str(APP), "-", *flags], input=json.dumps(BASE),
                 text=True, capture_output=True, timeout=10,

@@ -169,14 +169,14 @@ def main():
                         help="Exigir esta folga no roteiro completo, sem alterar a duração")
     parser.add_argument("--fase", metavar="ETAPA", help="Mostrar somente uma fase em texto ou CSV")
     parser.add_argument("--sem-descricoes", action="store_true",
-                        help="Em texto, mostrar horários e fases sem as descrições das atividades")
+                        help="Mostrar horários e fases sem as descrições das atividades")
     parser.add_argument("--exigir-fases-completas", action="store_true",
                         help="Recusar a saída se faltar alguma das quatro fases no roteiro")
     args = parser.parse_args()
     if args.inicio is not None and (args.csv or args.resumo):
         parser.error("--inicio exige um formato com horários de relógio: JSON, --texto ou --csv-horarios.")
-    if args.sem_descricoes and not args.texto:
-        parser.error("--sem-descricoes exige --texto.")
+    if args.sem_descricoes and not (args.texto or args.csv or args.csv_horarios):
+        parser.error("--sem-descricoes exige --texto, --csv ou --csv-horarios.")
     if args.fase is not None and not (args.texto or args.csv or args.csv_horarios):
         parser.error("--fase exige --texto, --csv ou --csv-horarios.")
 
@@ -221,7 +221,8 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv or args.csv_horarios:
-        escrever_csv(result, sys.stdout, com_horarios=args.csv_horarios)
+        escrever_csv(result, sys.stdout, com_horarios=args.csv_horarios,
+                     incluir_descricoes=not args.sem_descricoes)
     elif args.texto:
         escrever_texto(result, sys.stdout, fase=fase, incluir_descricoes=not args.sem_descricoes)
     else:
