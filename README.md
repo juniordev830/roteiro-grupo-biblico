@@ -87,6 +87,14 @@ planejados para cada fase e quanto tempo ainda está livre. Atividades da
 mesma fase são somadas, e fases sem atividades aparecem com zero minutos.
 O cronograma completo continua sendo a saída padrão.
 
+## Exigir as quatro fases antes de compartilhar
+
+`python app.py exemplo.json --exigir-fases-completas --resumo` gera o resumo
+com 40 minutos planejados e 5 livres. Se faltar leitura, observação,
+interpretação ou aplicação, a opção lista as fases pendentes no erro, retorna
+código 2 e não imprime relatório. Sem a opção, roteiros parciais continuam
+aceitos. A checagem usa o roteiro inteiro, mesmo ao exportar só uma fase.
+
 ## Código e roteiro de estudo
 
 Como manter a soma dos minutos correta quando a divisão não é exata? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.

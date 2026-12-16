@@ -166,6 +166,8 @@ def main():
     parser.add_argument("--fase", metavar="ETAPA", help="Mostrar somente uma fase em texto ou CSV")
     parser.add_argument("--sem-descricoes", action="store_true",
                         help="Em texto, mostrar horários e fases sem as descrições das atividades")
+    parser.add_argument("--exigir-fases-completas", action="store_true",
+                        help="Recusar a saída se faltar alguma das quatro fases no roteiro")
     args = parser.parse_args()
     if args.inicio is not None and (args.csv or args.resumo):
         parser.error("--inicio exige um formato com horários de relógio: JSON, --texto ou --csv-horarios.")
@@ -190,6 +192,9 @@ def main():
         if args.inicio is not None:
             data = {**data, "hora_inicio": args.inicio}
         result = run(data)
+        if args.exigir_fases_completas and result["fases_pendentes"]:
+            pendentes = ", ".join(result["fases_pendentes"])
+            raise ValueError(f"Fases pendentes no roteiro: {pendentes}.")
         if args.csv_horarios and "hora_limite" not in result:
             raise ValueError("Para usar --csv-horarios, informe hora_inicio no JSON.")
         fase = validar_fase(args.fase) if args.fase is not None else None
