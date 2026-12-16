@@ -90,3 +90,31 @@ class InputValidationTest(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(descricao, result.stdout)
+
+    def cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", *args],
+            input=json.dumps(self.data), capture_output=True, text=True, encoding="utf-8",
+        )
+
+    def test_exigir_fases_completas_rejeita_roteiro_parcial_sem_saida(self):
+        self.data["atividades"] = self.data["atividades"][:1]
+        normal = self.cli()
+        self.assertEqual(normal.returncode, 0, normal.stderr)
+        pendentes = json.loads(normal.stdout)["fases_pendentes"]
+        self.assertEqual(pendentes, ["observação", "interpretação", "aplicação"])
+        for formato in ((), ("--resumo",), ("--csv", "--fase", "leitura")):
+            with self.subTest(formato=formato):
+                estrito = self.cli("--exigir-fases-completas", *formato)
+                self.assertEqual(estrito.returncode, 2)
+                self.assertEqual(estrito.stdout, "")
+                self.assertIn(", ".join(pendentes), estrito.stderr)
+
+    def test_exigir_fases_completas_validacao_precede_recorte(self):
+        formato = ("--texto", "--fase", "aplicação")
+        normal = self.cli(*formato)
+        estrito = self.cli("--exigir-fases-completas", *formato)
+        self.assertEqual(normal.returncode, 0, normal.stderr)
+        self.assertEqual(estrito.returncode, 0, estrito.stderr)
+        self.assertEqual(estrito.stdout, normal.stdout)
+        self.assertIn("30–40 min", estrito.stdout)
