@@ -70,7 +70,13 @@ com o intervalo de cada atividade, as fases ainda pendentes e o tempo livre.
 Se o JSON incluir `hora_inicio`, a saída também mostra as horas de relógio, o
 horário limite da reunião e o dia quando o roteiro atravessar a meia-noite.
 
-Para compartilhar só a programação, use `--texto --sem-descricoes`.
+Para compartilhar só a programação, use `--texto --sem-descricoes`. Em CSV, a
+mesma opção remove a coluna `descricao` inteira, mantendo os intervalos, a
+virada de dia e o filtro por fase. Exemplo com horários de relógio:
+
+```bash
+python app.py exemplo.json --inicio 23:55 --csv-horarios --sem-descricoes
+```
 A saída mantém referência, fases e horários, mas omite as descrições
 das atividades. Pode ser combinada com `--fase` sem recalcular horários.
 
