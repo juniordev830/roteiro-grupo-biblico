@@ -29,6 +29,23 @@ ao comando. Ele substitui `hora_inicio` apenas nessa execução, mantendo a
 duração e a ordem das atividades. Use com JSON, `--texto` ou `--csv-horarios`.
 
 
+## Como o roteiro é montado
+
+```mermaid
+flowchart TD
+    Entrada["Arquivo JSON ou entrada padrão"] --> Leitura["app.py: lê e interpreta o JSON"]
+    Leitura --> Agenda["run: valida as atividades e calcula a agenda"]
+    Agenda --> Regras["CLI: aplica as regras opcionais de exportação"]
+    Regras --> Json["JSON: agenda ou resumo por fase"]
+    Regras --> Texto["Texto para copiar ou imprimir"]
+    Regras --> Csv["relatorio_csv.py: CSV relativo ou de relógio"]
+```
+
+O [programa de linha de comando](app.py) calcula a agenda completa antes de
+filtrar uma fase para compartilhar. Assim, o recorte mantém os horários
+originais. O [exportador CSV](relatorio_csv.py) formata o resultado que recebe,
+sem recalcular horários. O arquivo de entrada não é alterado.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
