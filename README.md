@@ -33,13 +33,45 @@ duração e a ordem das atividades. Use com JSON, `--texto` ou `--csv-horarios`.
 
 ```mermaid
 flowchart TD
-    Entrada["Arquivo JSON ou entrada padrão"] --> Leitura["app.py: lê e interpreta o JSON"]
-    Leitura --> Agenda["run: valida as atividades e calcula a agenda"]
-    Agenda --> Regras["CLI: aplica as regras opcionais de exportação"]
-    Regras --> Json["JSON: agenda ou resumo por fase"]
-    Regras --> Texto["Texto para copiar ou imprimir"]
-    Regras --> Csv["relatorio_csv.py: CSV relativo ou de relógio"]
+    subgraph entradas["Entrada local"]
+        arquivo("Cenário JSON<br/>exemplo.json")
+        stdin("Entrada padrão<br/>app.py · argumento -")
+    end
+    subgraph interface["Comando e validação"]
+        cli("Leitura e opções<br/>app.py · main")
+    end
+    subgraph dominio["Planejamento"]
+        agenda("Fases e horários<br/>app.py · run")
+    end
+    subgraph formatos["Saída no terminal"]
+        json("Agenda ou resumo JSON<br/>app.py · resumir / main")
+        roteiro("Roteiro em texto<br/>app.py · escrever_texto")
+        csv("Planilha CSV<br/>relatorio_csv.py · escrever_csv")
+    end
+    arquivo -->|lê arquivo| cli
+    stdin -->|lê fluxo| cli
+    cli -->|entrega cenário validado na leitura| agenda
+    agenda -->|devolve agenda calculada| cli
+    cli -->|serializa agenda ou totais| json
+    cli -->|formata roteiro| roteiro
+    cli -->|formata linhas| csv
+
+    classDef entrada fill:#DCECFB,stroke:#587B9A,color:#172C42,stroke-width:1px
+    classDef comando fill:#DDF2E6,stroke:#498467,color:#193B2C,stroke-width:1px
+    classDef calculo fill:#FBE8D7,stroke:#A07146,color:#462D1A,stroke-width:1px
+    classDef resultado fill:#F7DFE8,stroke:#9B6280,color:#43243A,stroke-width:1px
+    class arquivo,stdin entrada
+    class cli comando
+    class agenda calculo
+    class json,roteiro,csv resultado
+    style entradas fill:#F0F7FD,stroke:#587B9A,color:#172C42,rx:12,ry:12
+    style interface fill:#EFF8F2,stroke:#498467,color:#193B2C,rx:12,ry:12
+    style dominio fill:#FFF4E8,stroke:#A07146,color:#462D1A,rx:12,ry:12
+    style formatos fill:#FDF1F5,stroke:#9B6280,color:#43243A,rx:12,ry:12
 ```
+
+Fontes do mapa: [cenário de exemplo](exemplo.json), [comando e
+cálculo](app.py) e [saída CSV](relatorio_csv.py).
 
 O [programa de linha de comando](app.py) calcula a agenda completa antes de
 filtrar uma fase para compartilhar. Assim, o recorte mantém os horários
