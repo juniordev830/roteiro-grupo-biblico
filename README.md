@@ -137,6 +137,14 @@ fase não tiver atividades, a saída informa isso.
 
 ## Conferir o tempo por fase
 
+Para validar o roteiro completo sem imprimir a agenda, use
+`python app.py exemplo.json --validar` ou passe `-` para ler da entrada
+padrão. Se for válido, o comando termina com código 0 e não imprime nada;
+se houver erro, retorna 2 e mostra o diagnóstico no terminal. A validação
+aceita simulação de início ou duração, reserva e exigência de fases
+completas. Não altera o arquivo nem combina com modos de saída ou recortes
+de apresentação.
+
 Use `python app.py exemplo.json --resumo` para ver quantos minutos foram
 planejados para cada fase e quanto tempo ainda está livre. Atividades da
 mesma fase são somadas, e fases sem atividades aparecem com zero minutos.

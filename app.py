@@ -154,6 +154,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--validar", action="store_true", help="Validar o roteiro completo sem imprimir a agenda")
     formatos.add_argument("--resumo", action="store_true", help="Somar minutos por fase do roteiro")
     formatos.add_argument("--csv", action="store_true", help="Exportar as etapas e os minutos da reunião em CSV")
     formatos.add_argument("--texto", action="store_true", help="Imprimir um roteiro legível para copiar")
@@ -218,6 +219,9 @@ def main():
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
+
+    if args.validar:
+        return
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv or args.csv_horarios:
