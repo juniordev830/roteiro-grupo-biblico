@@ -2,7 +2,7 @@
 
 **Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Fontes e exemplos](#fontes-e-exemplos) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
 
-Distribua o tempo da reunião entre leitura, observação, interpretação e aplicação.
+Versão local 0.1.0. Distribua o tempo da reunião entre leitura, observação, interpretação e aplicação.
 
 ## Rodar
 
@@ -38,7 +38,7 @@ flowchart TD
         stdin("Entrada padrão<br/>app.py · argumento -")
     end
     subgraph interface["Comando e validação"]
-        cli("Leitura e opções<br/>app.py · main")
+        cli("Leitura regular limitada e opções<br/>app.py · main / abrir_arquivo_regular")
     end
     subgraph dominio["Planejamento"]
         agenda("Fases e horários<br/>app.py · run")
@@ -172,6 +172,35 @@ com 40 minutos planejados e 5 livres. Se faltar leitura, observação,
 interpretação ou aplicação, a opção lista as fases pendentes no erro, retorna
 código 2 e não imprime relatório. Sem a opção, roteiros parciais continuam
 aceitos. A checagem usa o roteiro inteiro, mesmo ao exportar só uma fase.
+
+## Pacote local e privacidade
+
+```bash
+python app.py --version
+python -m unittest discover -v
+python tools/build_source_release.py roteiro-grupo-biblico-0.1.0.zip
+```
+
+O ZIP inclui fontes, documentação, exemplo e testes, por lista explícita.
+Duas construções na mesma revisão produzem bytes idênticos. O teste extrai
+o pacote, exercita os formatos JSON, texto e CSV em uma pasta independente,
+verifica os hashes da entrada e recusa sobrescrita. Requer apenas Python
+3.10+. Para retornar à versão anterior, preserve o ZIP anterior e extraia
+em outra pasta.
+
+Não há rede, banco de dados nem gravação da entrada. Arquivos devem ser
+regulares; links simbólicos para arquivos regulares continuam aceitos.
+Em POSIX, a abertura não bloqueante evita espera por escritor em FIFO.
+Use `-` para ler um fluxo explicitamente. O limite é de 1 MB; erros
+de acesso e campos JSON repetidos não imprimem caminhos ou chaves.
+Evite modificar a entrada durante a leitura: não há snapshot transacional.
+O redirecionamento do terminal pode sobrescrever arquivos; escolha outra
+saída. Descrições podem conter dados privados: use `--sem-descricoes`
+para omiti-las e revise também o campo referência antes de compartilhar.
+
+A licença autoral não está declarada. O pacote é somente para validação
+privada do proprietário; não autoriza redistribuição comercial. Os exemplos
+não incluem texto de traduções ou comentários de terceiros.
 
 ## Código e roteiro de estudo
 

@@ -6,11 +6,11 @@ Distribuição de tempo em reuniões de estudo bíblico. Em app.py, run valida a
 
 **Tecnologias identificadas** · Python.
 
-**Revisão de referência** · `ae60c374cbe3`.
+**Versão de referência** · 0.1.0.
 
 ```mermaid
 flowchart TD
-    Input["Arquivo JSON"] --> CLI["app.py · main"]
+    Input["Arquivo regular ou stdin (1 MB)"] --> CLI["app.py · main"]
     CLI --> Rules["app.py · run"]
     Rules --> Standard["Resultado da análise"]
     Standard --> CSV["relatorio_csv.py"]
@@ -20,7 +20,7 @@ flowchart TD
 
 | Caminho | Papel de leitura | Símbolos selecionados |
 | --- | --- | --- |
-| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `inteiro`, `chave`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
+| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `inteiro`, `chave`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `abrir_arquivo_regular`, `main` |
 | [relatorio_csv.py](../relatorio_csv.py) | Implementação | `celula`, `linhas`, `escrever_csv` |
 
 ## Roteiro de estudo e desenvolvimento
