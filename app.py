@@ -131,14 +131,15 @@ from contextlib import nullcontext
 import sys
 from relatorio_csv import escrever_csv
 import json
-from pathlib import Path
+import os
+import stat
 
 
 def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -147,11 +148,26 @@ def rejeitar_constante_json(constante):
     raise ValueError(f"Constante numérica inválida em JSON: {constante}.")
 
 
+VERSION = "0.1.0"
 MAX_JSON_BYTES = 1_000_000
+
+
+def abrir_arquivo_regular(caminho):
+    """Read the actual opened descriptor; never wait for a FIFO writer on POSIX."""
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    fd = os.open(caminho, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("A entrada deve ser um arquivo regular.")
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--validar", action="store_true", help="Validar o roteiro completo sem imprimir a agenda")
@@ -182,16 +198,16 @@ def main():
         parser.error("--fase exige --texto, --csv ou --csv-horarios.")
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
+        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else abrir_arquivo_regular(args.entrada)
         with entrada as source:
             raw = source.read(MAX_JSON_BYTES + 1)
         if len(raw) > MAX_JSON_BYTES:
             raise ValueError("JSON excede o limite de 1 MB.")
         data = json.loads(
             raw.decode("utf-8-sig"),
-                object_pairs_hook=objeto_sem_campos_repetidos,
-                parse_constant=rejeitar_constante_json,
-            )
+            object_pairs_hook=objeto_sem_campos_repetidos,
+            parse_constant=rejeitar_constante_json,
+        )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         if args.inicio is not None:
@@ -217,7 +233,9 @@ def main():
             result = resumir(result)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+    except OSError:
+        parser.exit(2, "Não foi possível ler a entrada.\n")
+    except (KeyError, TypeError, ValueError, UnicodeError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     if args.validar:
